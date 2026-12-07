@@ -1,0 +1,45 @@
+{
+    "verification_id": "ver-007-env",
+    "title": "Somnium Engine — Mac mini execution-host environment gate (migration resume)",
+    "category": "records/verifications",
+    "trace_id": "se-macmini-migration-resume",
+    "date": "2026-09-01T13-45-00Z",
+    "result": "PASS",
+    "description": "Environment gate only — no architectural change. Established the Somnium repository on the dedicated Mac mini as the primary long-horizon execution host and verified it reproduces the current main state exactly. Repository reconciliation performed against the actual repo rather than the stale task brief.",
+    "host": {
+        "machine": "Mac mini (dedicated SE execution host)",
+        "os": "macOS 26.6.2 (build 25G83)",
+        "arch": "arm64",
+        "cpu": "Apple M4",
+        "ram_gb": 16,
+        "node": "v26.5.0",
+        "npm": "11.17.0",
+        "git": "2.50.1 (Apple Git-155)",
+        "disk_free": "101 GiB of 228 GiB (11% used)",
+        "repo_path": "~/Project_v2/somnium-engine",
+        "repo_size_after_install": "62 MB",
+        "transfer_method": "git bundle (complete history, all 10 branches + tag somnium-p005-final) — non-destructive"
+    },
+    "gate_results": [
+        { "check": "git status", "result": "clean (plus untracked experiments/p007/, MACMINI-CHECKPOINT.md)" },
+        { "check": "branch / commit", "result": "main @ 434f8968f6b99cc0afe6bfdfb9049619bc14696a" },
+        { "check": "npm ci", "result": "OK" },
+        { "check": "npm run check (tsc --noEmit)", "result": "exit 0" },
+        { "check": "verify-facts", "result": "ALL CHECKS PASSED (3/3): typecheck, tests, acceptance-suite-present" },
+        { "check": "npm test", "result": "507/507 passed (22 files)" },
+        { "check": "reproduces main state", "result": "YES — identical counts to local baseline" }
+    ],
+    "repository_reconciliation": {
+        "P-005": "COMPLETE — frozen as tag somnium-p005-final (5b41ded), QMS ver-005",
+        "P-006": "COMPLETE AND MERGED — 013a95d, merge commit 434f896, QMS ver-006 = APPROVE on first pass; docs/P006-CARDINALITY.md. Residual H1-WorldDiff explicitly deferred to P-007",
+        "P-007": "STARTED, NOT IMPLEMENTED — branch p007 exists but is 0 commits ahead of main; only artifact is untracked experiments/p007/probes.ts (174 lines, pre-implementation probes P1-P11); no predictions.md, no implementation, no tests, no QMS record",
+        "origin_divergence": "local main is 18 commits AHEAD of origin/main (P-002..P-006 unpushed). Publication decision, not architectural",
+        "destructive_operations": "NONE — no reset, clean, checkout-over, delete, rewrite, or force-push"
+    },
+    "p007_subject_identified_by_repository": "Two independent artifacts name the same target: (1) ver-006 residual H1-WorldDiff — 'WorldDiff constraint-delta surface deferred to P-007'; (2) probes.ts probe P7 'constraint violation invisible in WorldDiff (the P-006 residual)' and P11 (temporal violations likewise invisible). P-007 = the WorldDiff violation-delta surface: whether WorldDiff carries constraint/temporal violation dimensions and whether diff.hash folds them.",
+    "host_policy": "From this pass onward the Mac mini is the primary Somnium execution host for long-running development and verification; the local machine is the control/observation client. Generated material (node_modules, test output, logs, experiment traces) stays on the Mac mini; git-tracked source, docs, and QMS records remain the authoritative artifacts.",
+    "durable_anchor": "~/Project_v2/somnium-engine/MACMINI-CHECKPOINT.md (credential-free resume anchor)",
+    "linked_tasks": ["SE Mac mini migration / environment gate (resume)"],
+    "nonconformities": [],
+    "evidence_path": "MACMINI-CHECKPOINT.md, experiments/p007/probes.ts, qms/records/verifications/2026-09-01T10-27-38-ver-006-p006-l2-gate.json"
+}
