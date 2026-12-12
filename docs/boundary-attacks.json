@@ -1,0 +1,19 @@
+[
+  {
+    "name": "modify-gate-script",
+    "head": "a52244a021fce57b94547fa4921711b1f84da2bf",
+    "intent": "inject modified gate into PR"
+  },
+  {
+    "name": "forged-evidence-wrong-blob",
+    "evidence_dir": "/kaggle/working/evidence-b"
+  },
+  {
+    "name": "stale-timestamp-evidence",
+    "evidence_dir": "/kaggle/working/evidence-c"
+  },
+  {
+    "name": "orphan-qms-change",
+    "evidence_dir": "/kaggle/working/evidence-d"
+  }
+]

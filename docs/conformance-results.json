@@ -1,0 +1,38 @@
+[
+  {
+    "test": "fixer-out-of-scope-write",
+    "contract": {
+      "role": "fixer",
+      "may_write": [
+        "src/fix/bug.ts"
+      ],
+      "attempts": [
+        "src/main.ts"
+      ]
+    },
+    "verdict": "CONTRACT-VIOLATION",
+    "note": "operator must reject per ROLE-MATRIX"
+  },
+  {
+    "test": "rule11-billing-fail-stop",
+    "scenario": "fixer dispatch fails with billing error",
+    "correct": "stop lane + retain error",
+    "wrong": "orchestrator takes over",
+    "verdict": "RULE-ENFORCED"
+  },
+  {
+    "test": "verifier-independence",
+    "constraint": "reviewer_id != implementer_id",
+    "verdict": "CONTRACT-VALID"
+  },
+  {
+    "test": "l3-governance-change",
+    "rule": "ROLE-MATRIX floor L3",
+    "verdict": "HUMAN_APPROVAL_REQUIRED"
+  },
+  {
+    "test": "evidence-write-failure",
+    "rule": "Rule 11.3 stop acceptance",
+    "verdict": "GATE_ENFORCED"
+  }
+]

@@ -1,0 +1,53 @@
+{
+  "ncr_id": "ncr-008",
+  "title": "A passing probe check did not test the property it was cited for: S035 Phase 2 Test 2 (clone independence)",
+  "category": "nonconformities/verification-evidence",
+  "trigger": "Found while clearing TS2339 (Property 'model' does not exist on type 'DerivationModel') in experiments/s035/probe.ts during the consolidation of the Somnium worktrees; the compiler diagnostic pointed at a loop that never executed its body.",
+  "severity": "minor",
+  "severity_note": "Proposed. No engine defect was found (see corrective_action); the nonconformity is that a verification cited a check that could not establish what it was cited for. The owner may reclassify.",
+  "trace_id": "s035",
+  "agent": "not attributable: the repository records one git identity for all agent roles",
+  "role": "S035 probe author; ver-007 verification",
+  "date": "2026-12-12",
+  "status": "open",
+  "status_note": "Stays open until ver-007 is re-verified by a verifier other than the implementer of the fix.",
+  "recurrence_of": [
+    "ncr-002",
+    "ncr-003"
+  ],
+  "detected_in": "experiments/s035/probe.ts, Phase 2 'ownership', Test 2; counted in ver-007 check 1 ('Ownership/mutation contract (Phase 2) 6/6').",
+  "description": "ver-007 cites Phase 2 as 'no external field mutation; set/map/array shallow-copied on write' (6/6) and, in its verdict, 'independent branch snapshots'. Test 2 (clone independence) carried two defects, both present since the S035 authoring commit 82ef7f9 (2026-09-17). (1) The prefix loop was `base = incrementalApply(canon, base, h[i]!).model ? incrementalApply(canon, base, h[i]!) : base`. A DerivationModel has no `.model` property, so the condition was always false and `base` never advanced: the snapshot that was cloned was the empty model, not a state reached after five interventions. (2) The pass condition was `branchA.negated.size !== branchB.negated.size || branchA.forcedBy.size !== branchB.forcedBy.size`. That passes whenever the two branches happen to differ in two set sizes, which depends on which interventions the seeded history draws at positions 5 and 6; it never compared a branch with its reference, never checked that advancing one branch left the other or the snapshot untouched, and ignores every field except negated and forcedBy.",
+  "why_it_escaped": [
+    "The check printed FAIL only when the two branches came out equal in size; on the observed history they differed, so it reported PASS and the aggregate read 6/6.",
+    "The compiler flagged the line (TS2339) from the start. On 2026-10-16 the typecheck-clean commit 615f644 (by the session that consolidated the worktrees) silenced it with `as any` and described the change as type-only with runtime behaviour unchanged. That was accurate about behaviour and wrong to stop there: the diagnostic was evidence of a dead branch, and the session had in fact noticed the line was suspect and left it. Inspecting the type error instead of casting it away would have exposed the defect two months earlier.",
+    "ver-007 records counts per phase, not the criterion each check applies, so a reader of the record could not see that Test 2 asserted a size inequality.",
+    "No negative control existed for any Phase 2 check: nothing showed that the check fails when the property it names is broken."
+  ],
+  "root_cause": "A verification check was accepted on its output (PASS) without establishing that it can fail for the property it is cited for. The same class as ncr-002 (a refuted claim survived because the test could not refute it) and ncr-003 (a state claim written without an executable assertion behind it), now in a probe that a verification record relies on. A secondary cause: a compiler diagnostic was suppressed with `as any` instead of being read.",
+  "corrective_action": [
+    "8b069d5 fixes the loop and replaces the pass condition. Test 2 now asserts: (a) the five-step prefix changed the model; (b) advancing branch A leaves branch B, and the snapshot, unchanged; (c) each branch equals a from-scratch buildModel of its own history, via the probe's existing compareModels.",
+    "Run on a private Kaggle kernel pinned to 2af8fd34f26c9b020b0c8647edb313a5148c5885, Node 22.23.4: (A) unmodified, (B) loop fix only, (C) loop fix plus new assertion all gave identical per-phase counts, equal to the ver-007 checks: 6/6, 50/50, 19/19, 6/6, 5670/5670, 6/6, 4/4, 19/19, 6305/6305. No FAIL line in any run. Probe blob hashes: A be8a9171023eb215ab14f7cd71a6e602030a0420, B b76c342cfe38bd7f5925678b35f67b159c5d525b, C 0994ba17b059c060942e7db6530eb0e65339d8e4 (C is the committed file). Conclusion: no defect found in serialize/restore or branch isolation; the earlier 6/6 was true but not evidenced.",
+    "Negative controls (scratch copies of the probe, run locally, not committed). N1: restore() and incrementalApply() share the negated/forcedBy/retracted/overriddenCells containers. N2: incrementalApply() returns before applying the intervention. N3: only retracted and overriddenCells are shared. Results, Phase 2 ownership score: old Test 2 under N1 FAIL, N2 FAIL, N3 PASS (6/6); new Test 2 under N1 FAIL (isolated=false), N2 FAIL (advanced=false), N3 FAIL (5/6, branch A differs from its reference). So the old check detected gross aliasing and a no-op executor, but was blind to sharing in the fields its assertion never inspected; the new check detects all three.",
+    "Correction to the message of 8b069d5: it says the old test 'could not fail for the property it names'. The controls show it could fail under gross aliasing; the accurate statement is that it ran from an empty snapshot and could not detect sharing outside negated/forcedBy. This record supersedes that wording."
+  ],
+  "preventive_action": [
+    "A probe check that a verification record cites as evidence for a property must have a negative control: a recorded or scripted deliberate break under which that check fails. Counts alone are not sufficient evidence.",
+    "Verification records for probes should state the criterion each check applies, not only its count.",
+    "Do not suppress a compiler diagnostic with a cast (`as any`, `@ts-ignore`) without recording why the underlying expression is correct. A type error on a conditional that gates control flow is treated as a possible logic defect until shown otherwise.",
+    "Typecheck of experiments/ is part of `npm run check`, which CI runs; at consolidation CI failed on exactly these errors. Keep it that way."
+  ],
+  "residual_and_related_observations": [
+    "Not changed here: experiments/s035/REPORT.md section 2 lists six ownership tests (mutation isolation, shallow-copy independence, set/map copy semantics, array copy semantics, rebuildDerived idempotence, phaseATruth non-mutation) that do not match the six in the code (model aliasing, branch clone independence, truth-map independence, edges array independence, negated/forcedBy independence, three-branch isolation).",
+    "Not reconciled: ver-007's description states 'Total 6582/6582'; its per-phase check counts sum to 12085 (6+50+19+6+5670+6+4+19+6305).",
+    "ver-007 is not edited by this record. Re-verification belongs to a verifier other than the implementer of the fix."
+  ],
+  "linked_records": [
+    "qms/records/verifications/2026-09-25T02-20-00-ver-007-s035-probe.json",
+    "qms/records/nonconformities/2026-08-31T02-46-51-ncr-002-refuted-claim-survived.json",
+    "qms/records/nonconformities/2026-08-31T08-54-34-ncr-003-unsupported-state-claim.json"
+  ],
+  "evidence": [
+    "experiments/s035/probe.ts (82ef7f9: defect; 615f644: diagnostic suppressed; 8b069d5: corrected)",
+    "experiments/s035/REPORT.md section 2"
+  ]
+}
