@@ -1,0 +1,53 @@
+## validation
+base: errors=0 notices=0
+L: errors=0 notices=0
+works: errors=2 notices=1 ["workBinding \"work/queen-account\": workId is not a known Work entity","workBinding \"work/clown-account\": workId is not a known Work entity"] notices:["workBinding \"work/clown-account\": event \"ev/ophelia-deliberate-act\" is not a known event — declared unspecified, so it stays UNKNOWN by design"]
+crown: errors=0 notices=0
+sameCell: errors=0 notices=0
+
+## P00 baseline
+events=45 notEstablished=[] contradictions=0 constraintViolations=0 temporalViolations=0 -> MATCH
+
+## P01-P11 (no rewind point)
+P01 negate N1 [S]: EXCLUDED=[N1] UNSUPPORTED=[] unchanged=44/45 records=0 -> MATCH
+P02 negate N2 [S]: EXCLUDED=[N2] UNSUPPORTED=[] unchanged=44/45 records=0 -> MATCH
+P03 negate E28 [S]: EXCLUDED=[E28] UNSUPPORTED=[E30] unchanged=43/45 records=0 -> MATCH
+P04 negate E23a [S]: EXCLUDED=[E23a] UNSUPPORTED=[E31 E34] unchanged=42/45 records=0 -> MATCH
+P05 negate E23b [S]: EXCLUDED=[E23b] UNSUPPORTED=[E30] unchanged=43/45 records=0 -> MATCH
+P06 negate E23a+E23b [S]: EXCLUDED=[E23a E23b] UNSUPPORTED=[E30 E31 E33 E34] unchanged=39/45 records=0 -> MATCH
+P07 negate E16 [S]: EXCLUDED=[E16] UNSUPPORTED=[E17] unchanged=43/45 records=0 -> MATCH
+P08 negate E17 [S]: EXCLUDED=[E17] UNSUPPORTED=[] unchanged=44/45 records=0 -> MATCH
+P08-L negate E17 [L]: EXCLUDED=[E17] UNSUPPORTED=[E18 E19 E20 E21 E22 E23a E23b E23c E24 E24r E25 E26 E27 E28 E29 E30 E31 E32a E32b E33 E34 E36 E37 E38 E39] unchanged=19/45 records=0 -> MATCH
+P09 negate E10 [S]: EXCLUDED=[E10] UNSUPPORTED=[E11 E12] unchanged=42/45 records=0 -> MATCH
+P09-L negate E10 [L]: EXCLUDED=[E10] UNSUPPORTED=[E11 E12 E13 E15 E18 E19 E20 E26 E27 E28 E29 E30 E31 E32a E32b E33 E34 E36 E37 E38 E39] unchanged=23/45 records=0 -> MATCH
+P10 negate E08 [S]: EXCLUDED=[E08] UNSUPPORTED=[] unchanged=44/45 records=0 -> MATCH
+P11 negate E20 [S]: EXCLUDED=[E20] UNSUPPORTED=[E26 E27 E28 E29 E30 E31 E32a E32b E33 E34 E36 E38 E39] unchanged=31/45 records=0 -> MATCH
+P11-noSSR negate E20 [S-noSSR]: EXCLUDED=[E20] UNSUPPORTED=[E36] unchanged=43/45 records=0 -> MATCH
+
+## rewind-point sensitivity (anchor E01, cut [ev/E01])
+rewind point valid: {"ok":true,"errors":[]}
+P03 negate E28 [S]: EXCLUDED=[E28] UNSUPPORTED=[E30] unchanged=43/45 records=0 -> MATCH
+P08 negate E17 [S]: EXCLUDED=[E17] UNSUPPORTED=[] unchanged=44/45 records=0 -> MATCH
+P11 negate E20 [S]: EXCLUDED=[E20] UNSUPPORTED=[E26 E27 E28 E29 E30 E31 E32a E32b E33 E34 E36 E38 E39] unchanged=31/45 records=0 -> MATCH
+
+## P12 order (engine has no order query; probing via rewind-point cut closure)
+ordered pairs found via direct PRECEDES probe: [E19<E20 E24<E24r]; expected [E19<E20 E24<E24r] -> MATCH
+note: this facility reports only DIRECT precedence violations; it cannot say 'unordered', and it is not a query API.
+
+## P13 unspecified id and Works
+works={"work/queen-account":"PRESERVED","work/clown-account":"UNKNOWN"} unspecifiedId.status=(absent from statuses) judgment=undefined E24=ESTABLISHED -> MISS
+
+## P14 successive kings, fact level (prediction: baseline reports BOTH)
+contradictions=0 []
+crown fact judgments: {"old":{"truth":"FALSE","support":"NONE","forced":false,"negated":false},"claudius":{"truth":"TRUE","support":"HARD","forced":false,"negated":false}}
+effective facts holds_crown: []
+-> baseline CLEAN (prediction falsified)
+
+## P17 disagreement between sources
+speaker-indexed claims: contradictions=0 (predicted 0)
+same-cell canon: inspect errors=[] notices=[]
+same-cell derive: contradictions=0 []
+
+## P15, P16: not run. Not expressible by inspection: the intervention vocabulary is the closed set in src/timeline/types.ts and a Fact has no holder (src/canon/types.ts).
+
+SUMMARY: exact-set misses among P00-P13 checks = 1

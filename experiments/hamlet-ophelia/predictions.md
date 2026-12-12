@@ -552,4 +552,38 @@ variant, which the text cannot test; the expected tally was added. The direction
 of P03–P06, P10, P12 and P13 are unchanged. No prediction was changed in response
 to a result, because there are none.
 
-**Amendments after the encoding is committed:** *(none yet)*
+**Amendment 1 — 2026-12-12, after the first run on the encoded canon.** The
+predictions above are NOT edited. This records what the run showed; the full
+record is `report.md`, the raw output `results-run1.txt` and `results-run2.txt`.
+
+- **P13, run 1 flagged MISS, class E (mine).** The canon declared Work bindings
+  without the Work entities (`inspectCanon` rejected both), and the runner read
+  the raw `statuses` map where the public `statusOf` is what a caller sees. Both
+  were fixed after seeing the result and the run repeated (run 2). The data in
+  run 1 already matched the prediction. Run 2 is therefore a post-hoc repair of
+  my own harness, and is labelled as such.
+- **P13, reason qualified.** A control (same canon, `unspecified` list emptied)
+  gives the identical `UNKNOWN` for the id and the Work; only `inspectCanon`
+  changes (a notice becomes an error). The prediction said the labels follow the
+  `unspecified` mechanism (M6). They follow the id being undeclared; the list
+  only tells the validator the gap is deliberate. Data matched, reason did not
+  fully: recorded as a partial.
+- **P14 falsified (the prediction said it could be).** The baseline is clean. The
+  crown facts' event-scoped windows close, so the two never overlap and the
+  fact-level `EXCLUDES` does not fire. My 60% `BOTH` estimate was wrong, and the
+  engine does better than I predicted. Exploratory, not pre-registered (P14x):
+  negating E01 while forcing E03 builds an overlap and gives `BOTH` on both
+  facts (3 contradiction records), so the mechanism fires when it should.
+- **P17 falsified.** I predicted a contradiction record for two same-cell facts
+  with overlapping windows. There is none: the two facts are both effective, no
+  record or notice appears, and `subjectFact` returns the later one without any
+  signal of the other. That contradicts my own G5 (contradictions come only from
+  `EXCLUDES` and `INVARIANT`), so the prediction was inconsistent with a fact I
+  had already written down. Engine behaviour recorded as limit L8 in `report.md`.
+- **P12 is weak evidence.** The only order probe in `src/` is the cut-closure
+  check in `validateRewindPoint`, which sees direct `PRECEDES` edges. The match
+  confirms my encoding has the two edges; it does not show the engine reasoning
+  about order. There is no order-query API (searched `src/`).
+- **Scoring gap.** §8 has no class for "the engine does better than I predicted"
+  (P14). It is recorded as such rather than forced into E, L or Q.
+

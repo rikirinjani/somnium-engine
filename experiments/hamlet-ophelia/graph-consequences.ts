@@ -16,21 +16,22 @@ import type { Canon, CausalEdge, EdgeKind, Entity } from "../../src/canon/types"
 import { hashCanon } from "../../src/canon/hash";
 import { derive } from "../../src/derive/world-state";
 import { negateEvent } from "../../src/timeline/types";
+import { pathToFileURL } from "node:url";
 
-const EVENTS = [
+export const EVENTS = [
   "E01", "E02", "E03", "E04", "E05", "E06", "E07", "E08", "E09", "E10", "E11", "E12", "E13", "E14",
   "E15", "E16", "E17", "E18", "E19", "E20", "E21", "E22", "E23a", "E23b", "E23c", "E24", "E24r",
   "E25", "E26", "E27", "E28", "E29", "E30", "E31", "E32a", "E32b", "E33", "E34", "E35", "E36",
   "E37", "E38", "E39", "N1", "N2",
 ];
 
-interface Req {
+export interface Req {
   to: string;
   from: string[]; // conjuncts of one group
   group: string;
 }
 /** Variant S: REQUIRES edges earned by the rubric (predictions.md section 3). */
-const REQ_S: Req[] = [
+export const REQ_S: Req[] = [
   { to: "E02", from: ["E01"], group: "0" },
   { to: "E03", from: ["E01"], group: "0" },
   { to: "E04", from: ["E01"], group: "0" },
@@ -61,17 +62,17 @@ const REQ_S: Req[] = [
   { to: "E34", from: ["E29", "E23a"], group: "0" },
 ];
 /** Motive links: MOTIVATES in S, REQUIRES in variant L (conjunct in group "0"). */
-const MOTIVES: Array<[string, string]> = [
+export const MOTIVES: Array<[string, string]> = [
   ["E17", "E21"], ["E17", "E22"], ["E21", "E24"],
   ["E22", "E23a"], ["E22", "E23b"], ["E22", "E23c"],
   ["E08", "E09"], ["E12", "E13"], ["E17", "E18"],
 ];
-const ENABLES: Array<[string, string]> = [["E33", "E35"], ["E34", "E35"]];
-const PRECEDES: Array<[string, string]> = [["E01", "E03"], ["E19", "E20"], ["E24", "E24r"]];
+export const ENABLES: Array<[string, string]> = [["E33", "E35"], ["E34", "E35"]];
+export const PRECEDES: Array<[string, string]> = [["E01", "E03"], ["E19", "E20"], ["E24", "E24r"]];
 
-type Variant = "S" | "S-noSSR" | "L";
+export type Variant = "S" | "S-noSSR" | "L";
 
-function build(variant: Variant): Canon {
+export function build(variant: Variant): Canon {
   const entities: Entity[] = EVENTS.map((e) => ({ id: `ev/${e}`, kind: "Event", name: e }));
   const edges: CausalEdge[] = [];
   const add = (kind: EdgeKind, from: string, to: string, group?: string): void => {
@@ -102,7 +103,7 @@ function build(variant: Variant): Canon {
   return canon;
 }
 
-const INTERVENTIONS: Array<{ id: string; negate: string[]; variants: Variant[] }> = [
+export const INTERVENTIONS: Array<{ id: string; negate: string[]; variants: Variant[] }> = [
   { id: "P01", negate: ["N1"], variants: ["S"] },
   { id: "P02", negate: ["N2"], variants: ["S"] },
   { id: "P03", negate: ["E28"], variants: ["S"] },
@@ -116,30 +117,34 @@ const INTERVENTIONS: Array<{ id: string; negate: string[]; variants: Variant[] }
   { id: "P11", negate: ["E20"], variants: ["S", "S-noSSR"] },
 ];
 
-function statuses(variant: Variant, negate: string[]): Record<string, string> {
+export function statuses(variant: Variant, negate: string[]): Record<string, string> {
   const ws = derive(build(variant), negate.map((n) => negateEvent(`ev/${n}`)));
   const out: Record<string, string> = {};
   for (const e of EVENTS) out[e] = ws.statuses[`ev/${e}`] ?? "(absent)";
   return out;
 }
 
-for (const variant of ["S", "S-noSSR", "L"] as Variant[]) {
-  const base = statuses(variant, []);
-  const notEst = Object.entries(base).filter(([, v]) => v !== "ESTABLISHED");
-  console.log(`\n### baseline, variant ${variant}: ${EVENTS.length} events; not ESTABLISHED: ${notEst.length ? JSON.stringify(notEst) : "none"}`);
-}
-for (const iv of INTERVENTIONS) {
-  for (const variant of iv.variants) {
+function main(): void {
+  for (const variant of ["S", "S-noSSR", "L"] as Variant[]) {
     const base = statuses(variant, []);
-    const got = statuses(variant, iv.negate);
-    const changed = EVENTS.filter((e) => got[e] !== base[e]);
-    const byLabel = (l: string): string[] => changed.filter((e) => got[e] === l);
-    const unchanged = EVENTS.filter((e) => got[e] === base[e]);
-    console.log(`\n${iv.id} negate ${iv.negate.join("+")} [${variant}]`);
-    console.log(`  EXCLUDED:    ${byLabel("EXCLUDED").join(" ") || "-"}`);
-    console.log(`  UNSUPPORTED: ${byLabel("UNSUPPORTED").join(" ") || "-"}`);
-    const other = changed.filter((e) => !["EXCLUDED", "UNSUPPORTED"].includes(got[e]!));
-    if (other.length) console.log(`  OTHER:       ${other.map((e) => `${e}=${got[e]}`).join(" ")}`);
-    console.log(`  unchanged:   ${unchanged.length} of ${EVENTS.length}`);
+    const notEst = Object.entries(base).filter(([, v]) => v !== "ESTABLISHED");
+    console.log(`\n### baseline, variant ${variant}: ${EVENTS.length} events; not ESTABLISHED: ${notEst.length ? JSON.stringify(notEst) : "none"}`);
+  }
+  for (const iv of INTERVENTIONS) {
+    for (const variant of iv.variants) {
+      const base = statuses(variant, []);
+      const got = statuses(variant, iv.negate);
+      const changed = EVENTS.filter((e) => got[e] !== base[e]);
+      const byLabel = (l: string): string[] => changed.filter((e) => got[e] === l);
+      const unchanged = EVENTS.filter((e) => got[e] === base[e]);
+      console.log(`\n${iv.id} negate ${iv.negate.join("+")} [${variant}]`);
+      console.log(`  EXCLUDED:    ${byLabel("EXCLUDED").join(" ") || "-"}`);
+      console.log(`  UNSUPPORTED: ${byLabel("UNSUPPORTED").join(" ") || "-"}`);
+      const other = changed.filter((e) => !["EXCLUDED", "UNSUPPORTED"].includes(got[e]!));
+      if (other.length) console.log(`  OTHER:       ${other.map((e) => `${e}=${got[e]}`).join(" ")}`);
+      console.log(`  unchanged:   ${unchanged.length} of ${EVENTS.length}`);
+    }
   }
 }
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();
