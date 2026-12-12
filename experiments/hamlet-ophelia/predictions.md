@@ -563,23 +563,39 @@ record is `report.md`, the raw output `results-run1.txt` and `results-run2.txt`.
   run 1 already matched the prediction. Run 2 is therefore a post-hoc repair of
   my own harness, and is labelled as such.
 - **P13, reason qualified.** A control (same canon, `unspecified` list emptied)
-  gives the identical `UNKNOWN` for the id and the Work; only `inspectCanon`
+  gives the identical `UNKNOWN` for the Work and for `statusOf` of the id (the id
+  has no status and no judgment in `derive`; `UNKNOWN` is `statusOf`'s default for
+  any absent id, tested on an id never mentioned); only `inspectCanon`
   changes (a notice becomes an error). The prediction said the labels follow the
   `unspecified` mechanism (M6). They follow the id being undeclared; the list
   only tells the validator the gap is deliberate. Data matched, reason did not
   fully: recorded as a partial.
-- **P14 falsified (the prediction said it could be).** The baseline is clean. The
-  crown facts' event-scoped windows close, so the two never overlap and the
-  fact-level `EXCLUDES` does not fire. My 60% `BOTH` estimate was wrong, and the
-  engine does better than I predicted. Exploratory, not pre-registered (P14x):
-  negating E01 while forcing E03 builds an overlap and gives `BOTH` on both
-  facts (3 contradiction records), so the mechanism fires when it should.
-- **P17 falsified.** I predicted a contradiction record for two same-cell facts
-  with overlapping windows. There is none: the two facts are both effective, no
-  record or notice appears, and `subjectFact` returns the later one without any
-  signal of the other. That contradicts my own G5 (contradictions come only from
-  `EXCLUDES` and `INVARIANT`), so the prediction was inconsistent with a fact I
-  had already written down. Engine behaviour recorded as limit L8 in `report.md`.
+- **P14 falsified; my first explanation was wrong and is withdrawn.** The
+  baseline is clean, so the pre-registered "BOTH at about 60%" did not occur. I
+  first wrote that this shows the engine handles successive reigns. Controls
+  (`probe-p14.ts`, exploratory, not pre-registered; output in
+  `results-probe-p14.txt`) show it does not. On a synthetic canon the engine reads
+  a fact as `FALSE` once its closing event occurs, so a true succession (windows
+  [A,B], [C,D]) and a real overlap (windows [A,C], [B,D], both closed) are BOTH
+  clean; only two facts still open at the end (`[A,-]`, `[B,-]`) give `BOTH`. The
+  engine judges the end state; it cannot police one-at-a-time across time. L6
+  stands, in a sharper form. `PRECEDES E01->E03` is in the graph (it is in the
+  `PRECEDES` table that `canon.ts` builds from).
+- **New anomaly seen in the P14 canon, reproduced synthetically.** In the Hamlet
+  crown canon `fact/crown-claudius` is judged `TRUE/HARD` although its closing
+  event E33 is `ESTABLISHED`, and it is absent from the effective facts. A
+  synthetic fact [S,T] with T at the end of a REQUIRES chain of length 1 is
+  `FALSE`, but `TRUE` for chains of 2, 4 and 7 while `effective=0` (`probe-p14b.ts`).
+  A fact whose closing event is decided later than its opening event keeps a
+  `TRUE` judgment. My hypothesis (decided values are sticky in the fixpoint) is
+  NOT confirmed; I have not read the fixpoint code to the end. Class L (engine),
+  reported, not fixed here.
+- **P17: the pre-registered miss did not fire; one implied claim was wrong.** The
+  Miss line (speaker-indexed claims surfaced on their own) held: 0 records. But the
+  prediction also implied a same-cell, overlapping pair WOULD produce a record. It
+  gives none, no notice either, and `subjectFact` returns the last-declared fact
+  (the `validFrom` values tie at null), with no signal of the other. That implied
+  claim contradicted my own G5. Recorded as limit L8.
 - **P12 is weak evidence.** The only order probe in `src/` is the cut-closure
   check in `validateRewindPoint`, which sees direct `PRECEDES` edges. The match
   confirms my encoding has the two edges; it does not show the engine reasoning

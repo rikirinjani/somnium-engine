@@ -1,0 +1,9 @@
+succession  f1[A,B] f2[C,D]   : f1=FALSE/NONE f2=FALSE/NONE contradictions=0 effective=[]
+overlap     f1[A,C] f2[B,D]   : f1=FALSE/NONE f2=FALSE/NONE contradictions=0 effective=[]
+f2 open     f1[A,B] f2[C,-]   : f1=FALSE/NONE f2=TRUE/HARD contradictions=0 effective=["fact/f2"]
+both open   f1[A,-] f2[B,-]   : f1=BOTH/HARD f2=BOTH/HARD contradictions=2 effective=["fact/f1","fact/f2"]
+overlap, NO EXCLUDES edge     : f1=undefined/undefined f2=undefined/undefined contradictions=0 effective=[]
+chain length to T = 1: T=TRUE fact=FALSE effective=0
+chain length to T = 2: T=TRUE fact=TRUE effective=0
+chain length to T = 4: T=TRUE fact=TRUE effective=0
+chain length to T = 7: T=TRUE fact=TRUE effective=0
