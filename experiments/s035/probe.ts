@@ -556,25 +556,31 @@ console.log("=== S035 — Phase 2: ownership / mutation contract ===\n");
     else console.log("  FAIL: model aliasing — mutation leaked");
   }
 
-  // Test 2: clone independence — two branches from same point diverge
+  // Test 2: clone independence — branches restored from one snapshot are isolated
+  // from each other and from the snapshot, and each equals a from-scratch fold of its own history
   {
     let base = buildModel(canon, []);
-    for (let i = 0; i < 5; i++) base = (incrementalApply(canon, base, h[i]!) as any).model ? incrementalApply(canon, base, h[i]!) : base;
+    for (let i = 0; i < 5; i++) base = incrementalApply(canon, base, h[i]!);
+    // Guard: the prefix must actually have changed the model
+    const advanced = JSON.stringify(serialize(base)) !== JSON.stringify(serialize(buildModel(canon, [])));
     // Deep clone via serialize/restore
     const snap = serialize(base);
+    const snapJson = JSON.stringify(snap);
     let branchA = restore(canon, snap);
     let branchB = restore(canon, snap);
+    const bBefore = JSON.stringify(serialize(branchB));
 
     branchA = incrementalApply(canon, branchA, h[5]!);
+    // Advancing A must not disturb B or the snapshot
+    const isolated = JSON.stringify(serialize(branchB)) === bBefore && JSON.stringify(snap) === snapJson;
     branchB = incrementalApply(canon, branchB, h[6]!);
 
+    const aOk = compareModels(branchA, buildModel(canon, [...h.slice(0, 5), h[5]!])).length === 0;
+    const bOk = compareModels(branchB, buildModel(canon, [...h.slice(0, 5), h[6]!])).length === 0;
+
     ownerTotal++;
-    if (branchA.negated.size !== branchB.negated.size ||
-        branchA.forcedBy.size !== branchB.forcedBy.size) {
-      ownerOk++;
-    } else {
-      console.log("  FAIL: branch clone not independent");
-    }
+    if (advanced && isolated && aOk && bOk) ownerOk++;
+    else console.log(`  FAIL: branch clone independence advanced=${advanced} isolated=${isolated} a=${aOk} b=${bOk}`);
   }
 
   // Test 3: model mutation does not affect truth map
